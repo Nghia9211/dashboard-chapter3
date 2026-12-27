@@ -12,10 +12,10 @@ assert.equal(S.quantile([], 0.5), null);
 // Mã hóa -> giải mã -> tổng hợp trên dữ liệu nhỏ
 const all = (v) => Object.fromEntries(S.criteria.map((c) => [c.key, v]));
 const rows = [
-  { airline: 'A', ...all(5), overall: 10, recommend: 1, year: 2015 },
-  { airline: 'A', ...all(3), entertainment: 0, overall: 6, recommend: 0, year: 2018 },
-  { airline: 'B', ...all(4), overall: 8, recommend: 1, year: 2015 },
-  { airline: 'C', ...all(2), overall: 2, year: 2015 },
+  { airline: 'A', ...all(5), recommend: 1, year: 2015 },
+  { airline: 'A', ...all(3), entertainment: 0, recommend: 0, year: 2018 },
+  { airline: 'B', ...all(4), recommend: 1, year: 2015 },
+  { airline: 'C', ...all(2), year: 2015 },
 ];
 const data = S.decode(S.encode(rows, ['A', 'B', 'C']));
 assert.equal(data.n, 4);
@@ -25,7 +25,7 @@ assert.equal(A.n, 2);
 assert.equal(A.means.seat_comfort, 4);
 assert.equal(A.counts.entertainment, 1, 'điểm thiếu không được tính vào số lượt chấm');
 assert.equal(A.means.entertainment, 5);
-assert.equal(A.means.overall, 8);
+assert.equal(S.metrics.some((m) => m.key === 'overall'), false, 'dashboard không dùng điểm tổng thể');
 assert.equal(A.means.recommend, 50);
 assert.equal(airlines.find((a) => a.id === 'C').counts.recommend, 0);
 assert.deepEqual(A.hist.seat_comfort, [0, 0, 1, 0, 1]);

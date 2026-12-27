@@ -59,7 +59,7 @@ Các hình không tái hiện:
 ## Bố cục
 
 1. **Hàng điều khiển**: hãng đang xem, hạng ghế, loại hành khách, năm đánh giá, số lượt chấm tối thiểu.
-2. **Tóm tắt hãng**: tiêu chí mạnh nhất và yếu nhất, số tiêu chí cao hơn, chưa khác rõ hoặc thấp hơn trung vị, số review, điểm tổng thể /10, tỷ lệ khuyên dùng, số hãng so sánh.
+2. **Tóm tắt hãng**: tiêu chí mạnh nhất và yếu nhất, số tiêu chí cao hơn, chưa khác rõ hoặc thấp hơn trung vị, số review, tỷ lệ khuyên dùng, số hãng so sánh.
 3. **Phần 1 · Vị trí của hãng ở từng tiêu chí**: jitter plot, unit histogram hoặc box plot. Hãng đang xem có vạch CI 95%, điểm và hạng ghi thẳng trên biểu đồ. Rê chuột lên hãng khác để xem CI của hãng đó. Dưới mỗi cột là thẻ điểm.
 4. **Phần 2 · Điểm đáng tin đến đâu?**: biểu đồ phễu, điểm trung bình theo số lượt chấm (trục log), kèm giới hạn 95% và 99,8% quanh trung bình chung. Bên cạnh là số review mỗi hãng.
 5. **Phần 3 · Phía sau điểm trung bình**: tỷ lệ lượt chấm từ 1 đến 5 điểm của hãng đang xem, đặt cạnh mọi hãng gộp lại.
@@ -67,7 +67,7 @@ Các hình không tái hiện:
 
 ## Khoảng tin cậy 95%
 
-- Điểm 1–5 và điểm tổng thể /10: `trung bình ± t(0,975; n−1) × s / √n`, với `s` là độ lệch chuẩn mẫu của các lượt chấm. Giá trị t: tra bảng khi n−1 ≤ 10, dùng khai triển Cornish–Fisher khi lớn hơn (sai lệch < 2·10⁻⁴ so với scipy). CI được cắt ở hai đầu thang điểm.
+- Điểm 1–5: `trung bình ± t(0,975; n−1) × s / √n`, với `s` là độ lệch chuẩn mẫu của các lượt chấm. Giá trị t: tra bảng khi n−1 ≤ 10, dùng khai triển Cornish–Fisher khi lớn hơn (sai lệch < 2·10⁻⁴ so với scipy). CI được cắt ở hai đầu thang điểm.
 - Tỷ lệ khuyên dùng: khoảng Wilson.
 - Không tính CI cho điểm trung bình khi hãng chỉ có một lượt chấm hoặc mọi lượt chấm bằng nhau. Khi đó không biết được độ phân tán, và một khoảng rộng bằng 0 sẽ bị hiểu nhầm là chắc chắn tuyệt đối.
 
@@ -108,7 +108,7 @@ Hai điều cần nhớ khi đọc:
   - 1.713 review không chấm tiêu chí nào. Trong đó 1.695 review vẫn có điểm tổng thể hoặc khuyên dùng; 18 review không có điểm nào, chỉ được tính vào số review.
   - Khoảng 20 review gần trùng nhau (0,03%), ví dụ cùng hãng, cùng nội dung nhưng khác ngày hoặc khác điểm. Số này được giữ lại vì quá ít để đổi kết quả.
 - Tệp đầu ra:
-  - `dist/data.js`: dữ liệu nén khoảng 780 KB cho dashboard (13 ký tự cho mỗi review).
+  - `dist/data.js`: dữ liệu nén khoảng 780 KB cho dashboard (13 ký tự cho mỗi review). Tệp vẫn giữ điểm tổng thể /10 của Skytrax nhưng dashboard không dùng.
   - `data/processed/reviews_clean.csv`: từng review đã làm sạch, bỏ cột văn bản tự do. Dùng được trong Tableau hoặc Power BI.
   - `data/processed/airline_category_summary.csv`: bảng hãng × tiêu chí dạng long, gồm `avg_score`, `response_count`, `total_reviews`.
 
