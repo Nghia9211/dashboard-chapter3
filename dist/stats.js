@@ -12,9 +12,8 @@
     { key: 'ground_service', label: 'Ground service', vi: 'Dịch vụ mặt đất', short: 'Mặt đất' },
     { key: 'value_for_money', label: 'Value for money', vi: 'Đáng đồng tiền', short: 'Đáng tiền' },
   ];
-  // Hai chỉ số khác thang, chỉ dùng trong bảng và thẻ tóm tắt (không vẽ chung trục 1–5).
+  // Chỉ số khác thang, chỉ dùng trong bảng và thẻ tóm tắt (không vẽ chung trục 1–5).
   const extras = [
-    { key: 'overall', label: 'Overall', vi: 'Điểm tổng thể', short: 'Tổng thể /10' },
     { key: 'recommend', label: 'Recommended', vi: 'Tỷ lệ khuyên dùng', short: 'Khuyên dùng' },
   ];
   const metrics = [...criteria, ...extras];
@@ -43,7 +42,7 @@
     if (!Number.isInteger(N)) throw Error('Dữ liệu nén bị hỏng.');
     const cols = {
       airline: new Uint8Array(N), cabin: new Uint8Array(N), traveller: new Uint8Array(N),
-      year: new Uint16Array(N), overall: new Uint8Array(N), recommend: new Uint8Array(N),
+      year: new Uint16Array(N), recommend: new Uint8Array(N),
       scores: criteria.map(() => new Uint8Array(N)),
     };
     for (let i = 0, o = 0; i < N; i++, o += W) {
@@ -52,7 +51,7 @@
       cols.traveller[i] = +s[o + 3];
       cols.year[i] = payload.yearBase + parseInt(s[o + 4], 36);
       for (let k = 0; k < criteria.length; k++) cols.scores[k][i] = +s[o + 5 + k];
-      cols.overall[i] = parseInt(s[o + 11], 36);
+      // Ký tự o + 11 là điểm tổng thể /10 trong tệp nén, dashboard không dùng.
       cols.recommend[i] = +s[o + 12]; // 0 thiếu, 1 no, 2 yes
     }
     return { ...payload, n: N, cols };
@@ -65,7 +64,7 @@
       width: 13, yearBase, airlines, cabins: ['Economy Class'], travellers: ['Solo Leisure'],
       rows: rows.map((r) => b36(airlines.indexOf(r.airline), 2) + (r.cabin || 0) + (r.traveller || 0)
         + b36((r.year || 2015) - yearBase, 1) + criteria.map((c) => r[c.key] || 0).join('')
-        + b36(r.overall || 0, 1) + (r.recommend === undefined ? 0 : r.recommend + 1)).join(''),
+        + '0' + (r.recommend === undefined ? 0 : r.recommend + 1)).join(''),
     };
   }
 
@@ -106,7 +105,7 @@
     const acc = data.airlines.map((name) => ({
       id: name, name, n: 0,
       hist: criteria.map(() => [0, 0, 0, 0, 0, 0]),
-      overallHist: new Array(11).fill(0), recYes: 0, recN: 0,
+      recYes: 0, recN: 0,
     }));
     for (let i = 0; i < data.n; i++) {
       if (cabin >= 0 && c.cabin[i] !== cabin) continue;
@@ -116,7 +115,6 @@
       const a = acc[c.airline[i]];
       a.n++;
       for (let k = 0; k < K; k++) { const v = c.scores[k][i]; if (v) a.hist[k][v]++; }
-      if (c.overall[i]) a.overallHist[c.overall[i]]++;
       if (c.recommend[i]) { a.recN++; if (c.recommend[i] === 2) a.recYes++; }
     }
     return acc.filter((a) => a.n > 0).map((a) => {
@@ -128,8 +126,6 @@
         means[cr.key] = m.mean;
         ci[cr.key] = { lo: m.lo, hi: m.hi };
       });
-      const o = meanCI(a.overallHist.slice(1), 1, 10);
-      counts.overall = o.n; means.overall = o.mean; ci.overall = { lo: o.lo, hi: o.hi };
       counts.recommend = a.recN;
       means.recommend = a.recN ? (100 * a.recYes) / a.recN : null;
       ci.recommend = wilson(a.recYes, a.recN);

@@ -25,7 +25,7 @@ const int = (v) => fmt(v, 0);
 const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const minimum = () => STEPS[state.minIdx];
 const metricOf = (key) => S.metrics.find((m) => m.key === key);
-const digits = (key) => (key === 'recommend' ? 0 : key === 'overall' ? 1 : 2);
+const digits = (key) => (key === 'recommend' ? 0 : 2);
 const fmtMetric = (key, v) => (v === null ? '—' : fmt(v, digits(key)) + (key === 'recommend' ? '%' : ''));
 const fmtCI = (key, ci) => (!ci || ci.lo === null ? '—' : `${fmt(ci.lo, digits(key))}–${fmt(ci.hi, digits(key))}${key === 'recommend' ? '%' : ''}`);
 const textCI = (key, ci) => (!ci || ci.lo === null ? 'chưa tính được CI' : `CI 95% ${fmtCI(key, ci)}`);
@@ -104,13 +104,11 @@ function drawProfile(g, sel) {
   if (!sel) {
     $('profileSentence').textContent = 'Hãng này không có review nào trong nhóm so sánh hiện tại. Hãy nới bộ lọc hạng ghế, loại khách hoặc năm.';
     $('profileChips').innerHTML = '';
-    for (const id of ['kpiReviews', 'kpiOverall', 'kpiRecommend']) $(id).textContent = '—';
-    $('kpiOverallCI').textContent = ''; $('kpiRecommendCI').textContent = '';
+    for (const id of ['kpiReviews', 'kpiRecommend']) $(id).textContent = '—';
+    $('kpiRecommendCI').textContent = '';
     return;
   }
   $('kpiReviews').textContent = int(sel.n);
-  $('kpiOverall').textContent = fmt(sel.means.overall, 1);
-  $('kpiOverallCI').textContent = textCI('overall', sel.ci.overall);
   $('kpiRecommend').textContent = fmtMetric('recommend', sel.means.recommend);
   $('kpiRecommendCI').textContent = textCI('recommend', sel.ci.recommend);
 
